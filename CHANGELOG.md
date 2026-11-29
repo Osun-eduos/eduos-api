@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.10.1] - 2026-11-29
+
+### Fixed
+- Staff numbers, learner IDs and admission numbers step past values already in use (records migrated, restored or loaded from elsewhere) instead of failing with a server error. Found in a browser audit when adding a staff member.
+
 ## [0.10.0] - 2026-11-29
 
 ### Added
