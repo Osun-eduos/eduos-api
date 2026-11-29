@@ -259,6 +259,21 @@ All routes except sign-in, refresh, logout and health need `Authorization: Beare
 | `DELETE /holidays/:id` | Ministry admin: remove a holiday |
 | `POST /students/import` | School admin: `{ rows, dryRun? }`, up to 500 rows. Checks every row (names, sex, dates read day first, class by name, capacity, duplicates in the file and the state, parent phone or email). With `dryRun` nothing is saved; otherwise the ready rows are enrolled in one transaction and new parents' temporary passwords are returned once |
 
+### AI features
+
+Three features call a language model through [OpenRouter](https://openrouter.ai) (DeepSeek by default, `OPENROUTER_MODEL`); without `OPENROUTER_API_KEY` they say they are switched off. The other two run entirely in this API.
+
+| Method and path | Who | Purpose |
+| --- | --- | --- |
+| `GET /ai/status` | Anyone signed in | Whether the model features are on; Ministry users also see this month's requests, spend and limits |
+| `POST /ai/ask` | Ministry, LGA officers, inspectors | Ask EduOS: `{ question, history? }`. The model may only call eight fixed tools (indicators, trends, LGA comparison, schools needing support, released results by subject/LGA/school/sex/level, results submission, teacher shortages, calendar), each run as the signed-in user. Returns `{ answer, table, chart, followUps, sources }` |
+| `GET /ai/early-warning/pupils?schoolId=&classId=&all=` | School admin, class teacher, oversight (one school) | Pupils at risk, with a 0 to 100 score and reasons (model `rules-v1`; no language model) |
+| `GET /ai/early-warning/schools?lga=` | Ministry, LGA officers, inspectors | Schools heading into difficulty: projected pass rate, attendance trend, pupils at high risk |
+| `POST /ai/remarks/draft` | School admin, class teacher | `{ classId, kind, tone?, studentIds? }` (kind is `teacher` or `principal`): draft report-card remarks. Nothing is saved |
+| `GET /ai/integrity/sheets/:id`, `/ai/integrity/class?classId=`, `/ai/integrity/pending` | School, teachers, oversight after release | Integrity checks on score sheets (no language model) |
+| `GET /ai/deployment?subject=&lga=&withinLga=&maxKm=` | Ministry, LGA officers | Suggested postings that close subject teacher shortages without leaving any school short; LGA officers stay within their LGA |
+| `POST /ai/deployment/brief` | Ministry, LGA officers | A short written briefing on the plan, from totals only |
+
 ## Deploy
 
 [`render.yaml`](render.yaml) puts the database, this API, [eduos-sync](https://github.com/Osun-eduos/eduos-sync) and [eduos-web](https://github.com/Osun-eduos/eduos-web) online on Render in one step. Follow the [deployment guide](https://github.com/Osun-eduos/osun-eduos/blob/main/docs/deployment.md).
@@ -279,6 +294,7 @@ The Docker image runs [`scripts/start.sh`](scripts/start.sh) on start-up:
 - Two-step sign-in (authenticator app, RFC 6238 TOTP) is required for Ministry administrators and officers and optional for everyone else. After a correct password, sign-in needs a 6-digit code (or a one-time recovery code); each code works once, a wrong code counts towards the account lock, and the step between password and code expires after 5 minutes and 5 tries. Authenticator secrets are encrypted with `MFA_ENCRYPTION_KEY` (AES-256-GCM). A Ministry administrator can reset someone who loses their phone; nobody can reset their own.
 - Users with a temporary password can do nothing except change it.
 - Configuration is in `.env.example`. In production use HTTPS, a `JWT_PRIVATE_KEY` made for that environment and kept secret, `COOKIE_SECURE=true` and `TRUST_PROXY` if behind a load balancer.
+- AI: prompts never include pupils' names, learner IDs, phone numbers or teachers' names (tested in `test/ai.e2e-spec.ts`); remark drafts use "P1", "P2"… and the server fills in first names. Every OpenRouter request sets `data_collection: deny`, and `OPENROUTER_ZDR=on` keeps it to zero-data-retention endpoints. Each person has a daily request limit and the system a monthly budget (`AI_DAILY_REQUESTS_PER_USER`, `AI_MONTHLY_BUDGET_USD`). Questions to Ask EduOS are kept in the audit log. Update the data protection impact assessment before switching the key on: prompts are processed outside Nigeria.
 - Never commit real personal data, including in tests and fixtures. This service will hold records about children; design for the Nigeria Data Protection Act 2023.
 
 ## Contributing

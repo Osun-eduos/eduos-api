@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.10.0] - 2026-11-29
+
+### Added
+- AI features under `/ai`, on a new `AiModule`.
+  - **Ask EduOS** (`POST /ai/ask`, oversight roles): plain-English questions answered by a language model through OpenRouter (DeepSeek by default). The model can only call eight fixed tools (indicators, trends, LGA comparison, schools needing support, released results by subject/LGA/school/sex/level, results submission, teacher shortages, calendar), each run as the signed-in user, so an LGA officer stays in their LGA. Returns an answer, optional table and chart, follow-up questions and the sources used.
+  - **Early warning** (`GET /ai/early-warning/pupils`, `/ai/early-warning/schools`): a transparent points model (`rules-v1`) over attendance, absence streaks, averages, falling grades and failed subjects, with reasons; school outlook with projected pass rate. No language model.
+  - **Remark drafts** (`POST /ai/remarks/draft`): class teacher's or principal's report-card remarks for a class, drafted without sending names, learner IDs or the school; names are filled in on the server. Nothing is saved.
+  - **Results integrity checks** (`GET /ai/integrity/sheets/:id`, `/ai/integrity/pending`, `/ai/integrity/class`): identical totals, bunched scores, mass full marks, CA/exam mismatch, big changes since last term, round-number heaping, sheets copied between subjects, unusual averages and marks changed after submission. No language model.
+  - **Deployment advice** (`GET /ai/deployment`, `POST /ai/deployment/brief`; Ministry and LGA officers): suggested postings from schools with spare subject teachers to the nearest schools that are short, never leaving a school short; LGA officers stay within their LGA. The briefing sends totals and school names only.
+- `GET /ai/status`: whether model features are on; Ministry users also see this month's requests, spend and limits.
+- `AiUsage` table (migration `20261129100000_ai_usage`): counts and cost per model call, for the per-user daily limit (`AI_DAILY_REQUESTS_PER_USER`, default 60) and the monthly budget (`AI_MONTHLY_BUDGET_USD`, default 50). Questions are recorded in the audit log as `ai.asked`.
+
+### Security and privacy
+- Every OpenRouter request sets `provider.data_collection: "deny"`; `OPENROUTER_ZDR=on` also limits it to zero-data-retention endpoints. Prompts never contain pupil names, learner IDs, phone numbers or teacher names (tested).
+
 ## [0.9.2] - 2026-11-27
 
 ### Changed
