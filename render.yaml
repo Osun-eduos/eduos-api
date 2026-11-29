@@ -79,6 +79,19 @@ services:
         sync: false
       - key: S3_SECRET_ACCESS_KEY
         sync: false
+      # AI features (Ask EduOS, remark drafts, deployment briefings) through OpenRouter. Paste the OpenRouter key in
+      # the dashboard; without it those features say they are off. Early warning, integrity checks and deployment
+      # plans work without it.
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: deepseek/deepseek-v4.1-flash
+      - key: OPENROUTER_ZDR
+        value: "on"
+      - key: AI_DAILY_REQUESTS_PER_USER
+        value: "60"
+      - key: AI_MONTHLY_BUDGET_USD
+        value: "50"
 
   - type: web
     name: osun-eduos-sync

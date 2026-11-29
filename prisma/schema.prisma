@@ -892,3 +892,22 @@ model ReportCode {
 
   @@unique([studentId, termId])
 }
+
+/// One call to the AI model (OpenRouter), for daily limits, the monthly spending cap and the audit trail.
+/// Holds counts and cost only: never the question, the data sent or the answer.
+model AiUsage {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String?  @db.Uuid
+  /// ask, remarks or brief
+  feature          String
+  model            String
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  /// US dollars, as OpenRouter reports it.
+  costUsd          Float    @default(0)
+  ok               Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}

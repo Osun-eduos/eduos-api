@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { loadSigningKeys } from './common/jwt-keys';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AiModule } from './ai/ai.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { AuditModule } from './audit/audit.module';
 import { GradingModule } from './grading/grading.module';
@@ -62,6 +63,7 @@ import { UsersModule } from './users/users.module';
     InspectionsModule,
     IndicatorsModule,
     NoticesModule,
+    AiModule,
   ],
   controllers: [HealthController, StatsController, SessionsController, HolidaysController],
   providers: [
