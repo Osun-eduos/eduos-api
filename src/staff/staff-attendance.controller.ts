@@ -118,9 +118,13 @@ export class StaffAttendanceController {
   @Roles(Role.TEACHER, Role.SCHOOL_ADMIN)
   async mine(@CurrentUser() me: AuthUser) {
     const staff = await this.prisma.staff.findUnique({ where: { userId: me.id } });
-    if (!staff) return { linked: false, today: null };
-    const row = await this.prisma.staffAttendance.findUnique({ where: { staffId_date: { staffId: staff.id, date: today() } } });
-    return { linked: true, today: row ? { status: row.status, clockedInAt: row.clockedInAt } : null };
+    if (!staff) return { linked: false, today: null, noSchool: null };
+    const date = today();
+    const row = await this.prisma.staffAttendance.findUnique({ where: { staffId_date: { staffId: staff.id, date } } });
+    // Weekends and public holidays: there is nothing to clock in to, so the app says so instead of offering the button.
+    const holiday = date.getUTCDay() === 0 || date.getUTCDay() === 6 ? null : await holidayOn(this.prisma, date);
+    const noSchool = date.getUTCDay() === 0 || date.getUTCDay() === 6 ? 'Today is a weekend.' : holiday ? `Today is a holiday (${holiday.name}).` : null;
+    return { linked: true, today: row ? { status: row.status, clockedInAt: row.clockedInAt } : null, noSchool };
   }
 
   /**

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.10.2] - 2026-11-29
+
+### Fixed
+- Results submission status: a school whose started score sheets are all approved, but which has released nothing yet, is AWAITING_RELEASE (it was reported as AWAITING_APPROVAL). The summary adds `awaitingRelease`.
+- `GET /staff-attendance/me` returns `noSchool` on weekends and public holidays so the apps can hide the clock-in button.
+
+### Added
+- `scripts/demo-data.ts`: fills a local database with fictional schools, pupils, staff, results and attendance on a realistic school calendar, with an account for every role. Refuses to run unless DATABASE_URL is on localhost and DEMO_DATA=yes.
+
 ## [0.10.1] - 2026-11-29
 
 ### Fixed
