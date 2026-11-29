@@ -186,6 +186,9 @@ describe('Prototype parity (e2e)', () => {
     expect(sub.schools[0]).toMatchObject({ name: 'Osogbo Model School', status: 'AWAITING_APPROVAL', sheets: { submitted: 2 } });
     await teacher.post('/scoresheets/approve-all').expect(403);
     expect((await school.post('/scoresheets/approve-all', {}).expect(200)).body).toEqual({ approved: 2 });
+    const approved = (await ministry.get('/results/submissions').expect(200)).body;
+    expect(approved.schools[0]).toMatchObject({ status: 'AWAITING_RELEASE', sheets: { approved: 2 } });
+    expect(approved.summary).toMatchObject({ awaitingApproval: 0, awaitingRelease: 1 });
 
     const an = (await school.get(`/results/analysis?classId=${armA}`).expect(200)).body;
     expect(an.summary).toMatchObject({ students: 2, average: 54.5, passRate: 50, top: { average: 72 }, weakestSubject: { code: 'ENG', mean: 50 } });

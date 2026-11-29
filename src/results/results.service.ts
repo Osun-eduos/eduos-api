@@ -443,8 +443,10 @@ export class ResultsService {
       const status =
         total && released === total ? 'RELEASED'
         : released ? 'PARTLY_RELEASED'
-        : st.SUBMITTED || st.APPROVED ? 'AWAITING_APPROVAL'
+        : st.SUBMITTED ? 'AWAITING_APPROVAL'
         : st.DRAFT || st.RETURNED ? 'WITH_TEACHERS'
+        // Every started sheet is approved but nothing is released yet: the school only needs to release.
+        : st.APPROVED ? 'AWAITING_RELEASE'
         : 'NOT_STARTED';
       return { ...s, classes: total, released, sheets: { draft: (st.DRAFT ?? 0) + (st.RETURNED ?? 0), submitted: st.SUBMITTED ?? 0, approved: st.APPROVED ?? 0 }, status, lastRelease: c?.lastRelease ?? null };
     });
@@ -460,7 +462,7 @@ export class ResultsService {
       term: { id: term.id, name: termName(term.number), session: term.session.name, isCurrent: term.isCurrent, resultsDueOn: isoDate(term.resultsDueOn), scoresClosed: !!term.scoresClosedAt },
       summary: {
         schools: rows.length, released: done, percent: rows.length ? round1((done / rows.length) * 100) : null,
-        partlyReleased: count('PARTLY_RELEASED'), awaitingApproval: count('AWAITING_APPROVAL'), withTeachers: count('WITH_TEACHERS'), notStarted: count('NOT_STARTED'),
+        partlyReleased: count('PARTLY_RELEASED'), awaitingApproval: count('AWAITING_APPROVAL'), awaitingRelease: count('AWAITING_RELEASE'), withTeachers: count('WITH_TEACHERS'), notStarted: count('NOT_STARTED'),
         overdue: !!term.resultsDueOn && term.resultsDueOn < today() && done < rows.length,
       },
       schools: rows,
