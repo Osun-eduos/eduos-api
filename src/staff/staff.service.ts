@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { PostingStatus, Prisma, Role, StaffStatus } from '@prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { AuthUser } from '../common/auth-user';
-import { nextValue } from '../common/counter';
+import { nextFree } from '../common/counter';
 import { isoDate, parseDate, today } from '../common/dates';
 import { normaliseEmail, normalisePhone } from '../common/identity';
 import { SUBJECTS } from '../common/results';
@@ -21,7 +21,7 @@ const fullName = (s: { surname: string; firstName: string; middleName: string | 
 
 /** State-wide staff number, e.g. OSN-ST-000123. */
 async function nextStaffNumber(tx: Tx) {
-  return `OSN-ST-${String(await nextValue(tx, 'staff')).padStart(6, '0')}`;
+  return nextFree(tx, 'staff', (n) => `OSN-ST-${String(n).padStart(6, '0')}`, async (v) => !!(await tx.staff.findUnique({ where: { staffNumber: v }, select: { id: true } })));
 }
 
 /** Whole years between two dates. */
